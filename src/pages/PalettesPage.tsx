@@ -4,12 +4,12 @@ import { palettes, seasonFamilies } from '../palettes'
 /** The /palettes page: palettes grouped under their season family. Display only. */
 export function PalettesPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Palettes</h2>
 
         {/* Jump links: plain #anchors, so the browser scrolls to each section. */}
-        <nav aria-label="Seasons" className="grid grid-cols-4 gap-2 text-sm">
+        <nav aria-label="Seasons" className="grid grid-cols-4 gap-2 text-sm md:max-w-md">
           {seasonFamilies.map((family) => (
             <a
               key={family}
@@ -36,11 +36,17 @@ export function PalettesPage() {
           >
             {family}
           </h3>
-          <ul className="flex flex-col gap-4">
+          {/*
+            Phone: one card per row. Desktop (md and up): two per row.
+            With flex-wrap + justify-center, a card left alone on the last row
+            is centered, whatever the number of cards.
+            The width is half the row minus half the gap (gap-4 = 1rem).
+          */}
+          <ul className="flex flex-wrap justify-center gap-4">
             {palettes
               .filter((palette) => palette.family === family)
               .map((palette) => (
-                <li key={palette.id}>
+                <li key={palette.id} className="w-full md:w-[calc(50%-0.5rem)]">
                   <PaletteCard palette={palette} />
                 </li>
               ))}
