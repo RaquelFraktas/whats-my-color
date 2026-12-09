@@ -1,13 +1,27 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useObjectUrl } from '../hooks/useObjectUrl'
+import { WebcamCapture } from './WebcamCapture'
 
 /**
- * Lets the user pick a selfie with the native file input and previews it.
- * The photo is held only in React state, never uploaded or saved.
+ * Browsers only expose the camera API on secure pages (https or localhost).
+ * Elsewhere, e.g. http://192.168.x.x on a phone, this is false and the
+ * native file picker is the way to take a photo.
+ */
+const isWebcamSupported =
+  typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+
+const secondaryButton =
+  'w-full rounded-full border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 active:bg-neutral-100 sm:w-auto'
+
+/**
+ * Lets the user pick a selfie with the native file input or, where the browser
+ * allows it, take one with the webcam, then previews it.
+ * The photo is held only in memory, never uploaded or saved.
  */
 export function PhotoPicker() {
   const inputRef = useRef<HTMLInputElement>(null)
   const { url: photoUrl, setBlob: setPhoto } = useObjectUrl()
+  const [isWebcamOpen, setIsWebcamOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -28,9 +42,26 @@ export function PhotoPicker() {
     setPhoto(file)
   }
 
+  function handleWebcamCapture(photo: Blob) {
+    setError(null)
+    setPhoto(photo)
+    setIsWebcamOpen(false)
+  }
+
   function openPicker() {
     inputRef.current?.click()
   }
+
+  function openWebcam() {
+    setError(null)
+    setIsWebcamOpen(true)
+  }
+
+  const webcamButton = isWebcamSupported && (
+    <button type="button" onClick={openWebcam} className={secondaryButton}>
+      {photoUrl ? 'Retake with webcam' : 'Use webcam'}
+    </button>
+  )
 
   return (
     <section className="flex w-full flex-col items-center gap-4">
@@ -48,7 +79,9 @@ export function PhotoPicker() {
         onChange={handleFileChange}
       />
 
-      {photoUrl ? (
+      {isWebcamOpen ? (
+        <WebcamCapture onCapture={handleWebcamCapture} onCancel={() => setIsWebcamOpen(false)} />
+      ) : photoUrl ? (
         <>
           <img
             src={photoUrl}
@@ -58,22 +91,24 @@ export function PhotoPicker() {
               setError('This photo format can’t be shown in this browser. Try a JPEG or PNG.')
             }
           />
-          <button
-            type="button"
-            onClick={openPicker}
-            className="w-full rounded-full border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 active:bg-neutral-100 sm:w-auto"
-          >
-            Choose another photo
-          </button>
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+            <button type="button" onClick={openPicker} className={secondaryButton}>
+              Choose another photo
+            </button>
+            {webcamButton}
+          </div>
         </>
       ) : (
-        <label
-          htmlFor="photo-input"
-          className="flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-neutral-600 active:bg-neutral-100"
-        >
-          <span className="text-lg font-medium text-neutral-800">Take or choose a selfie</span>
-          <span className="text-sm">Face the light, no filters. Your photo stays on this device.</span>
-        </label>
+        <>
+          <label
+            htmlFor="photo-input"
+            className="flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-neutral-600 active:bg-neutral-100"
+          >
+            <span className="text-lg font-medium text-neutral-800">Take or choose a selfie</span>
+            <span className="text-sm">Face the light, no filters. Your photo stays on this device.</span>
+          </label>
+          {webcamButton}
+        </>
       )}
 
       {error && (
