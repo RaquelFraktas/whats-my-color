@@ -4,7 +4,9 @@ import { palettes, seasonFamilies } from '../palettes'
 /** The /palettes page: palettes grouped under their season family. Display only. */
 export function PalettesPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    // `group/cards` names this element so each PaletteCard can react to
+    // "is any card on this page hovered?" (see PaletteCard).
+    <div className="group/cards mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Palettes</h2>
 

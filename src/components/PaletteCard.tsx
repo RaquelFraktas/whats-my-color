@@ -4,10 +4,26 @@ type PaletteCardProps = {
   palette: Palette
 }
 
+/**
+ * When any card on the page is hovered, every *other* card shrinks a little.
+ * Read the first class right to left:
+ *   scale-95                 shrink to 95%
+ *   [&:not(:hover)]          ...if this card isn't the one being hovered
+ *   group-has-[article:hover]/cards
+ *                            ...and the page (the `group/cards` element) has
+ *                               a hovered card <article> somewhere inside it
+ *   [@media(hover:hover)]    ...only on devices with a mouse or trackpad, so a
+ *                               tap on a phone doesn't leave the other cards shrunk.
+ */
+const shrinkWhenAnotherCardHovered =
+  '[@media(hover:hover)]:group-has-[article:hover]/cards:[&:not(:hover)]:scale-95'
+
 /** Shows one palette: its name and swatches. Display only. */
 export function PaletteCard({ palette }: PaletteCardProps) {
   return (
-    <article className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <article
+      className={`rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm motion-safe:transition motion-safe:duration-200 motion-safe:ease-out ${shrinkWhenAnotherCardHovered}`}
+    >
       <h4 className="mb-3 font-semibold">{palette.name}</h4>
 
       <ul className="grid grid-cols-3 gap-2">
