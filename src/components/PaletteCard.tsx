@@ -19,7 +19,7 @@ export function PaletteCard({ palette }: PaletteCardProps) {
               The inset ring keeps white swatches visible on the white card.
             */}
             <div
-              className="relative aspect-square rounded-xl ring-1 ring-black/10 ring-inset"
+              className="relative aspect-square rounded-xl ring-1 ring-black/10 ring-inset hover:z-10 hover:scale-125 hover:shadow-lg motion-safe:transition motion-safe:duration-200 motion-safe:ease-out"
               style={{ backgroundColor: swatch.hex }}
             >
               {/*
