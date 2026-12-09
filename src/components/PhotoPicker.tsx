@@ -1,5 +1,4 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { useObjectUrl } from '../hooks/useObjectUrl'
 import { WebcamCapture } from './WebcamCapture'
 
 /**
@@ -13,14 +12,19 @@ const isWebcamSupported =
 const secondaryButton =
   'w-full rounded-full border border-neutral-300 bg-white px-6 py-3 font-medium text-neutral-800 active:bg-neutral-100 sm:w-auto'
 
+type PhotoPickerProps = {
+  /** The current photo's blob: URL, or null if none has been picked yet. */
+  photoUrl: string | null
+  onPhotoChange: (photo: Blob) => void
+}
+
 /**
  * Lets the user pick a selfie with the native file input or, where the browser
  * allows it, take one with the webcam, then previews it.
- * The photo is held only in memory, never uploaded or saved.
+ * The photo itself is owned by the parent and held only in memory.
  */
-export function PhotoPicker() {
+export function PhotoPicker({ photoUrl, onPhotoChange: setPhoto }: PhotoPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const { url: photoUrl, setBlob: setPhoto } = useObjectUrl()
   const [isWebcamOpen, setIsWebcamOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
