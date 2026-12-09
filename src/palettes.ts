@@ -5,6 +5,34 @@ export const seasonFamilies = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
 export type SeasonFamily = (typeof seasonFamilies)[number]
 
 /**
+ * A short description of each season, shown under its heading on /palettes.
+ * `Record<SeasonFamily, ...>` means every season must have an entry: leave one
+ * out, or misspell a key, and TypeScript reports an error.
+ */
+export const seasonDescriptions: Record<SeasonFamily, { tagline: string; description: string }> = {
+  Spring: {
+    tagline: 'Warm and clear',
+    description:
+      'Light to bright, with a golden glow. Fresh, sunny shades like coral, apricot and spring green suit it better than dusty or icy tones.',
+  },
+  Summer: {
+    tagline: 'Cool and soft',
+    description:
+      'Gentle and blue-based. Muted shades such as dusty rose, soft navy and hazy blue-green flatter it more than hot, vivid brights.',
+  },
+  Autumn: {
+    tagline: 'Warm and deep',
+    description:
+      'Rich and earthy, at home in rust, olive, terracotta and gold. Icy shades and pastels tend to wash it out.',
+  },
+  Winter: {
+    tagline: 'Cool and high-contrast',
+    description:
+      'Clear, saturated color like true red, cobalt and emerald, set against crisp black and white.',
+  },
+}
+
+/**
  * A hex color such as '#1B2A4A'. The `#${string}` type makes TypeScript
  * reject values that don't start with '#', which catches common typos.
  */
@@ -20,6 +48,11 @@ export type Palette = {
   id: string
   /** Display name shown on the card. */
   name: string
+  /**
+   * Other names color analysts use for this palette, shown under the name.
+   * Optional (the `?`): leave it out when a palette has no common alias.
+   */
+  alsoKnownAs?: string[]
   family: SeasonFamily
   swatches: Swatch[]
 }
@@ -54,6 +87,8 @@ export const palettes: Palette[] = [
   {
     id: 'true-spring',
     name: 'True Spring',
+    // "True" means "Warm" for the warm seasons (Spring, Autumn).
+    alsoKnownAs: ['Warm Spring'],
     family: 'Spring',
     // Fully warm, clear, golden.
     swatches: [
@@ -98,6 +133,8 @@ export const palettes: Palette[] = [
   {
     id: 'true-summer',
     name: 'True Summer',
+    // "True" means "Cool" for the cool seasons (Summer, Winter).
+    alsoKnownAs: ['Cool Summer'],
     family: 'Summer',
     // Fully cool, medium depth, softly muted.
     swatches: [
@@ -142,6 +179,8 @@ export const palettes: Palette[] = [
   {
     id: 'true-autumn',
     name: 'True Autumn',
+    // "True" means "Warm" for the warm seasons (Spring, Autumn).
+    alsoKnownAs: ['Warm Autumn'],
     family: 'Autumn',
     // Fully warm, rich, golden.
     swatches: [
@@ -186,6 +225,8 @@ export const palettes: Palette[] = [
   {
     id: 'true-winter',
     name: 'True Winter',
+    // "True" means "Cool" for the cool seasons (Summer, Winter).
+    alsoKnownAs: ['Cool Winter'],
     family: 'Winter',
     // Fully cool, crisp, icy contrasts.
     swatches: [
@@ -200,6 +241,7 @@ export const palettes: Palette[] = [
   {
     id: 'bright-winter',
     name: 'Bright Winter',
+    alsoKnownAs: ['Clear Winter'],
     family: 'Winter',
     // Clear and electric, cool-leaning, highest contrast.
     swatches: [

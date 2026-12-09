@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PaletteCard } from '../components/PaletteCard'
-import { palettes, seasonFamilies } from '../palettes'
+import { palettes, seasonDescriptions, seasonFamilies } from '../palettes'
 
 /** The /palettes page: palettes grouped under their season family. Display only. */
 export function PalettesPage() {
@@ -22,8 +22,6 @@ export function PalettesPage() {
     >
       <header className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Palettes</h2>
-
-        {/* Jump links: plain #anchors, so the browser scrolls to each section. */}
         <nav aria-label="Seasons" className="grid grid-cols-4 gap-2 text-sm md:max-w-md">
           {seasonFamilies.map((family) => (
             <a
@@ -51,6 +49,12 @@ export function PalettesPage() {
           >
             {family}
           </h3>
+          <p className="-mt-1 text-sm text-neutral-600">
+            <span className="font-medium text-neutral-800">
+              {seasonDescriptions[family].tagline}.
+            </span>{' '}
+            {seasonDescriptions[family].description}
+          </p>
           {/*
             Phone: one card per row. Desktop (md and up): two per row.
             With flex-wrap + justify-center, a card left alone on the last row

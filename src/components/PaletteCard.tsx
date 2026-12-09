@@ -32,7 +32,15 @@ export function PaletteCard({ palette, zoomedSwatchKey, onSwatchTap }: PaletteCa
     <article
       className={`rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm motion-safe:transition motion-safe:duration-200 motion-safe:ease-out ${shrinkWhenAnotherCardHovered}`}
     >
-      <h4 className="mb-3 font-semibold">{palette.name}</h4>
+      <div className="mb-3">
+        <h4 className="font-semibold">{palette.name}</h4>
+        {/* Only rendered for palettes that have aliases in palettes.ts. */}
+        {palette.alsoKnownAs && (
+          <p className="text-xs text-neutral-500">
+            Also called {palette.alsoKnownAs.join(' or ')}
+          </p>
+        )}
+      </div>
 
       <ul className="grid grid-cols-3 gap-2">
         {palette.swatches.map((swatch, index) => {
