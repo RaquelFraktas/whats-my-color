@@ -1,12 +1,25 @@
+import { useState } from 'react'
 import { PaletteCard } from '../components/PaletteCard'
 import { palettes, seasonFamilies } from '../palettes'
 
 /** The /palettes page: palettes grouped under their season family. Display only. */
 export function PalettesPage() {
+  // Which swatch is zoomed by a tap. Kept here, not in each card, so only one
+  // swatch on the whole page is zoomed at a time.
+  const [zoomedSwatchKey, setZoomedSwatchKey] = useState<string | null>(null)
+
+  function handleSwatchTap(key: string) {
+    // Tapping the zoomed swatch again un-zooms it; tapping another one switches.
+    setZoomedSwatchKey((current) => (current === key ? null : key))
+  }
+
   return (
     // `group/cards` names this element so each PaletteCard can react to
     // "is any card on this page hovered?" (see PaletteCard).
-    <div className="group/cards mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div
+      className="group/cards mx-auto flex w-full max-w-3xl flex-col gap-6"
+      onClick={() => setZoomedSwatchKey(null)}
+    >
       <header className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Palettes</h2>
 
@@ -49,7 +62,11 @@ export function PalettesPage() {
               .filter((palette) => palette.family === family)
               .map((palette) => (
                 <li key={palette.id} className="w-full md:w-[calc(50%-0.5rem)]">
-                  <PaletteCard palette={palette} />
+                  <PaletteCard
+                    palette={palette}
+                    zoomedSwatchKey={zoomedSwatchKey}
+                    onSwatchTap={handleSwatchTap}
+                  />
                 </li>
               ))}
           </ul>
