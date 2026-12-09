@@ -4,16 +4,11 @@ type PaletteCardProps = {
   palette: Palette
 }
 
-/** Shows one palette: its name, season family, and swatches. Display only. */
+/** Shows one palette: its name and swatches. Display only. */
 export function PaletteCard({ palette }: PaletteCardProps) {
   return (
     <article className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-      <header className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="font-semibold">{palette.name}</h3>
-        <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-0.5 text-xs text-neutral-600">
-          {palette.family}
-        </span>
-      </header>
+      <h4 className="mb-3 font-semibold">{palette.name}</h4>
 
       <ul className="grid grid-cols-3 gap-2">
         {palette.swatches.map((swatch) => (
