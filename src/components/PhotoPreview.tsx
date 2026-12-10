@@ -17,7 +17,6 @@ const DEBUG_POINTS = [
 ] as const
 
 type PhotoPreviewProps = {
-  /** The photo's blob: URL. */
   src: string
   onError: () => void
 }
@@ -63,33 +62,51 @@ export function PhotoPreview({ src, onError }: PhotoPreviewProps) {
           })}
       </div>
 
-      {/* TEMPORARY: shows detection status on screen, handy on a phone with no console. */}
-      <p className="text-xs text-neutral-500">Face debug: {describeStatus(status)}</p>
-      {status.kind === 'found' && (
-        <p className="flex items-center gap-3 text-xs text-neutral-500">
-          <span className="flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-fuchsia-500" /> forehead + cheeks
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="size-2.5 rounded-full bg-sky-500" /> nose, chin, eye corners
-          </span>
-        </p>
-      )}
+      <div role="status" className="flex flex-col items-center gap-2 text-center">
+        <FaceStatusMessage status={status} />
+      </div>
     </div>
   )
 }
 
-function describeStatus(status: FaceStatus): string {
+function FaceStatusMessage({ status }: { status: FaceStatus }) {
   switch (status.kind) {
     case 'idle':
-      return 'waiting for photo to load'
+      return null
+
     case 'detecting':
-      return 'detecting…'
+      return <p className="text-sm text-neutral-500">Looking for a face…</p>
+
     case 'found':
-      return `face found (${status.landmarks.length} landmarks)`
+      return (
+        <>
+          <p className="text-sm text-neutral-600">Face found.</p>
+          {/* TEMPORARY legend for the debug dots. */}
+          <p className="flex items-center gap-3 text-xs text-neutral-500">
+            <span className="flex items-center gap-1">
+              <span className="size-2.5 rounded-full bg-fuchsia-500" /> forehead + cheeks
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="size-2.5 rounded-full bg-sky-500" /> nose, chin, eye corners
+            </span>
+          </p>
+        </>
+      )
+
     case 'no-face':
-      return 'no face found'
+      return (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          We couldn’t find a face in this photo. Try one where you face the camera in even light,
+          with your whole face in view.
+        </p>
+      )
+
     case 'error':
-      return `error: ${status.message}`
+      return (
+        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+          Face detection couldn’t start. Check your internet connection, then choose your photo
+          again.
+        </p>
+      )
   }
 }
