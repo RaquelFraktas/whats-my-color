@@ -7,11 +7,11 @@ import { useFaceDetection, type FaceStatus } from '../hooks/useFaceDetection'
  * A/B: one side or the other; confirm which on a real photo.
  */
 const DEBUG_POINTS = [
-  { index: 10, label: 'Forehead', role: 'sample' },
+  { index: 151, label: 'Forehead', role: 'sample' },
   { index: 50, label: 'Cheek A', role: 'sample' },
   { index: 280, label: 'Cheek B', role: 'sample' },
   { index: 1, label: 'Nose tip', role: 'reference' },
-  { index: 152, label: 'Chin', role: 'reference' },
+  { index: 200, label: 'Chin', role: 'reference' },
   { index: 33, label: 'Eye corner A', role: 'reference' },
   { index: 263, label: 'Eye corner B', role: 'reference' },
 ] as const
