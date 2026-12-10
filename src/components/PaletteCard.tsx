@@ -92,7 +92,7 @@ export function PaletteCard({ palette, zoomedSwatchKey, onSwatchTap }: PaletteCa
               */}
               <p
                 title={swatch.name}
-                className="mt-1 line-clamp-2 text-[11px] leading-tight hyphens-auto text-neutral-600 [overflow-wrap:anywhere]"
+                className="mt-1 line-clamp-2 min-h-[2lh] text-[11px] leading-tight hyphens-auto text-neutral-600 [overflow-wrap:anywhere]"
               >
                 {swatch.name}
               </p>
