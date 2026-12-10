@@ -87,14 +87,25 @@ export function PhotoPicker({ photoUrl, onPhotoChange: setPhoto }: PhotoPickerPr
         <WebcamCapture onCapture={handleWebcamCapture} onCancel={() => setIsWebcamOpen(false)} />
       ) : photoUrl ? (
         <>
-          <img
-            src={photoUrl}
-            alt="Your selected photo"
-            className="max-h-[65vh] w-full rounded-2xl bg-neutral-100 object-contain shadow-sm"
-            onError={() =>
-              setError('This photo format can’t be shown in this browser. Try a JPEG or PNG.')
-            }
-          />
+          {/*
+            The wrapper shrinks to exactly the photo's size (w-fit), so
+            anything positioned inside it with percentages lines up with the
+            photo's pixels at every screen size.
+            The photo keeps its own shape: w-auto/h-auto with both maximums
+            means it scales down to fit, never stretched and never padded.
+            `block` removes the small gap browsers leave under inline images.
+          */}
+          <div className="relative mx-auto w-fit">
+            <img
+              src={photoUrl}
+              alt="Your selected photo"
+              className="block h-auto max-h-[65vh] w-auto max-w-full rounded-2xl shadow-sm"
+              onError={() =>
+                setError('This photo format can’t be shown in this browser. Try a JPEG or PNG.')
+              }
+            />
+            {/* Face debug dots will be positioned here (plan step 6b). */}
+          </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
             <button type="button" onClick={openPicker} className={secondaryButton}>
               Choose another photo
