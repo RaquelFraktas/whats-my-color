@@ -36,13 +36,11 @@ export function PaletteCard({ palette, zoomedSwatchKey, onSwatchTap }: PaletteCa
         <h4 className="font-semibold">{palette.name}</h4>
         {/* Only rendered for palettes that have aliases in palettes.ts. */}
         {palette.alsoKnownAs && (
-          <p className="text-xs text-neutral-500">
-            Also called {palette.alsoKnownAs.join(' or ')}
-          </p>
+          <p className="text-xs text-neutral-500">Also called {palette.alsoKnownAs.join(' or ')}</p>
         )}
       </div>
 
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="grid grid-cols-5">
         {palette.swatches.map((swatch, index) => {
           const key = swatchKey(palette.id, index)
           const isZoomed = key === zoomedSwatchKey
@@ -68,7 +66,7 @@ export function PaletteCard({ palette, zoomedSwatchKey, onSwatchTap }: PaletteCa
                   event.stopPropagation()
                   onSwatchTap(key)
                 }}
-                className={`relative block aspect-square w-full rounded-xl ring-1 ring-black/10 ring-inset hover:z-10 hover:scale-125 hover:shadow-lg motion-safe:transition motion-safe:duration-200 motion-safe:ease-out ${
+                className={`relative block aspect-square w-full rounded-md ring-1 ring-black/10 ring-inset hover:z-10 hover:scale-125 hover:shadow-lg motion-safe:transition motion-safe:duration-200 motion-safe:ease-out ${
                   isZoomed
                     ? '[@media(hover:none)]:z-10 [@media(hover:none)]:scale-125 [@media(hover:none)]:shadow-lg'
                     : ''
@@ -79,11 +77,23 @@ export function PaletteCard({ palette, zoomedSwatchKey, onSwatchTap }: PaletteCa
                   The hex sits on its own light chip, so it stays readable on any
                   swatch color, light or dark, without calculating contrast.
                 */}
-                <span className="absolute bottom-1.5 left-1.5 rounded bg-white/85 px-1 py-0.5 font-mono text-[10px] leading-none text-neutral-900">
+                <span className="absolute bottom-1 left-1 rounded-sm bg-white/85 px-0.5 py-px font-mono text-[9px] leading-none text-neutral-900">
                   {swatch.hex}
                 </span>
               </button>
-              <p className="mt-1 truncate text-xs text-neutral-600">{swatch.name}</p>
+              {/*
+                Long names wrap to two lines, then end in "…". A single word
+                too wide for the square breaks with a hyphen where the browser
+                can (hyphens-auto, uses lang="en" on <html>), or just breaks
+                (overflow-wrap:anywhere) where it can't. `title` shows the full
+                name on hover.
+              */}
+              <p
+                title={swatch.name}
+                className="mt-1 line-clamp-2 text-[11px] leading-tight hyphens-auto text-neutral-600 [overflow-wrap:anywhere]"
+              >
+                {swatch.name}
+              </p>
             </li>
           )
         })}
