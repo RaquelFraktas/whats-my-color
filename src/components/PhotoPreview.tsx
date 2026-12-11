@@ -1,4 +1,6 @@
-import { useFaceDetection, type FaceStatus } from '../hooks/useFaceDetection'
+import { useMemo, useState } from 'react'
+import { useFaceDetection, type FaceDetection } from '../hooks/useFaceDetection'
+import { sampleLandmarkColors, type ColorSample, type SampleRegion } from '../lib/sampleColors'
 
 /**
  * TEMPORARY debug points: a few of the 478 Face Landmarker landmarks, by index.
@@ -25,7 +27,16 @@ type PhotoPreviewProps = {
  * Shows the selected photo and runs face detection on it once it has loaded.
  */
 export function PhotoPreview({ src, onError }: PhotoPreviewProps) {
-  const { status, detect } = useFaceDetection()
+  const { detection, detect } = useFaceDetection()
+  const [img, setImg] = useState<HTMLImageElement | null>(null)
+
+  // Skin colors at the sample landmarks. Worked out from the photo and its
+  // landmarks, and only redone when one of them changes (not on resize).
+  const samples = useMemo(
+    () =>
+      img && detection.kind === 'found' ? sampleLandmarkColors(img, detection.landmarks) : null,
+    [img, detection],
+  )
 
   return (
     <div className="flex w-full flex-col items-center gap-2">
@@ -35,7 +46,10 @@ export function PhotoPreview({ src, onError }: PhotoPreviewProps) {
           alt="Your selected photo"
           className="block h-auto max-h-[65vh] w-auto max-w-full rounded-2xl shadow-sm"
           // onLoad fires once the pixels are decoded, so detection can read them.
-          onLoad={(event) => detect(event.currentTarget)}
+          onLoad={(event) => {
+            setImg(event.currentTarget)
+            detect(event.currentTarget)
+          }}
           onError={onError}
         />
 
@@ -46,9 +60,9 @@ export function PhotoPreview({ src, onError }: PhotoPreviewProps) {
           The translate classes center each dot on its point (instead of its
           top-left corner).
         */}
-        {status.kind === 'found' &&
+        {detection.kind === 'found' &&
           DEBUG_POINTS.map((point) => {
-            const landmark = status.landmarks[point.index]
+            const landmark = detection.landmarks[point.index]
             return (
               <span
                 key={point.index}
@@ -63,14 +77,40 @@ export function PhotoPreview({ src, onError }: PhotoPreviewProps) {
       </div>
 
       <div role="status" className="flex flex-col items-center gap-2 text-center">
-        <FaceStatusMessage status={status} />
+        <DetectionMessage detection={detection} />
       </div>
+
+      {samples && <SampleSwatches samples={samples} />}
     </div>
   )
 }
 
-function FaceStatusMessage({ status }: { status: FaceStatus }) {
-  switch (status.kind) {
+const REGION_LABELS: Record<SampleRegion, string> = {
+  leftCheek: 'Left cheek',
+  rightCheek: 'Right cheek',
+  forehead: 'Forehead',
+}
+
+/** One swatch per sampled point, to compare by eye with the pink dots. */
+function SampleSwatches({ samples }: { samples: ColorSample[] }) {
+  return (
+    <ul className="flex gap-4">
+      {samples.map((sample) => (
+        <li key={sample.region} className="flex flex-col items-center gap-1">
+          <span
+            className="size-12 rounded-lg ring-1 ring-black/10 ring-inset"
+            style={{ backgroundColor: sample.hex }}
+          />
+          <span className="text-xs text-neutral-600">{REGION_LABELS[sample.region]}</span>
+          <span className="font-mono text-[11px] text-neutral-500">{sample.hex}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function DetectionMessage({ detection }: { detection: FaceDetection }) {
+  switch (detection.kind) {
     case 'idle':
       return null
 
