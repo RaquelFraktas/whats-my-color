@@ -88,7 +88,7 @@ export function PhotoPicker({ photoUrl, onPhotoChange: setPhoto }: PhotoPickerPr
         <WebcamCapture onCapture={handleWebcamCapture} onCancel={() => setIsWebcamOpen(false)} />
       ) : photoUrl ? (
         <>
-          {/* key={photoUrl}: each new photo gets a fresh preview and detection status. */}
+          {/* key={photoUrl}: each new photo gets a fresh preview and face detection. */}
           <PhotoPreview
             key={photoUrl}
             src={photoUrl}
