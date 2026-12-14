@@ -97,15 +97,28 @@ function SampleSwatches({ samples }: { samples: ColorSample[] }) {
     <ul className="flex gap-4">
       {samples.map((sample) => (
         <li key={sample.region} className="flex flex-col items-center gap-1">
-          <span
-            className="size-12 rounded-lg ring-1 ring-black/10 ring-inset"
-            style={{ backgroundColor: sample.hex }}
-          />
+          <div className="flex gap-2">
+            <Swatch hex={sample.hex} caption={sample.patchHex ? '1px' : undefined} />
+            {/* TEMPORARY: patch median next to the single pixel, for comparison. */}
+            {sample.patchHex && <Swatch hex={sample.patchHex} caption="5×5" />}
+          </div>
           <span className="text-xs text-neutral-600">{REGION_LABELS[sample.region]}</span>
-          <span className="font-mono text-[11px] text-neutral-500">{sample.hex}</span>
         </li>
       ))}
     </ul>
+  )
+}
+
+function Swatch({ hex, caption }: { hex: string; caption?: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <span
+        className="size-12 rounded-lg ring-1 ring-black/10 ring-inset"
+        style={{ backgroundColor: hex }}
+      />
+      {caption && <span className="text-[11px] text-neutral-500">{caption}</span>}
+      <span className="font-mono text-[11px] text-neutral-500">{hex}</span>
+    </div>
   )
 }
 

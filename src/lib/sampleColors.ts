@@ -6,7 +6,11 @@ export type SampleRegion = 'leftCheek' | 'rightCheek' | 'forehead'
 export type ColorSample = {
   region: SampleRegion
   hex: HexColor
+  /** TEMPORARY: median of a 5×5 patch around the same point, to compare with `hex`. */
+  patchHex?: HexColor
 }
+
+const PATCH_RADIUS = 2
 
 const LANDMARK_INDEX = {
   forehead: 151,
@@ -39,8 +43,50 @@ export function sampleLandmarkColors(
     const { x, y } = toPixel(landmarks[index], canvas.width, canvas.height)
     // getImageData returns [red, green, blue, alpha] for a 1×1 area.
     const [r, g, b] = ctx.getImageData(x, y, 1, 1).data
-    return { region, hex: rgbToHex(r, g, b) }
+    const hex = rgbToHex(r, g, b)
+
+    return { region, hex, patchHex: samplePatchHex(ctx, x, y, PATCH_RADIUS) }
   })
+}
+
+/**
+ * Reads a square patch centered on (x, y) and returns the median color.
+ * Each channel's median is taken on its own, so one dark pore or bright
+ * highlight in the patch doesn't change the result.
+ */
+function samplePatchHex(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+): HexColor {
+  const size = radius * 2 + 1
+  // Slide the patch back inside the photo near an edge. getImageData returns
+  // transparent black (0,0,0,0) outside the canvas, which would skew the median.
+  const startX = clamp(x - radius, 0, ctx.canvas.width - size)
+  const startY = clamp(y - radius, 0, ctx.canvas.height - size)
+  const data = ctx.getImageData(startX, startY, size, size).data
+
+  // data is flat: [R,G,B,A, R,G,B,A, ...], 4 numbers per pixel.
+  const reds: number[] = []
+  const greens: number[] = []
+  const blues: number[] = []
+  for (let i = 0; i < data.length; i += 4) {
+    reds.push(data[i])
+    greens.push(data[i + 1])
+    blues.push(data[i + 2])
+    // data[i + 3] is alpha, which isn't needed for a photo.
+  }
+
+  return rgbToHex(median(reds), median(greens), median(blues))
+}
+
+/** Middle value once sorted; the rounded average of the two middle values for an even count. */
+function median(values: number[]): number {
+  // A compare function is needed: plain .sort() orders numbers as text (10 before 9).
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2)
 }
 
 /**
