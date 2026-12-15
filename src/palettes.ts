@@ -54,7 +54,22 @@ export type Palette = {
    */
   alsoKnownAs?: string[]
   family: SeasonFamily
+  /**
+   * Short plain-language labels for how the palette's colors lean.
+   * Not shown in the app yet; used by scripts/suggest-palettes.ts.
+   * Edit the wording freely.
+   */
+  traits: PaletteTraits
   swatches: Swatch[]
+}
+
+export type PaletteTraits = {
+  /** Warm (golden) to cool (blue-based), e.g. 'warm', 'cool-neutral'. */
+  warmth: string
+  /** How light or deep the colors are, e.g. 'light', 'medium to deep'. */
+  lightness: string
+  /** Clear (bright, saturated) to soft (muted, greyed), e.g. 'soft'. */
+  clarity: string
 }
 
 /**
@@ -74,6 +89,7 @@ export const palettes: Palette[] = [
     id: 'light-spring',
     name: 'Light Spring',
     family: 'Spring',
+    traits: { warmth: 'warm-neutral, leans warm', lightness: 'light', clarity: 'clear but delicate' },
     // Light, warm, delicate.
     swatches: [
       // Peaches, corals and pinks
@@ -114,6 +130,7 @@ export const palettes: Palette[] = [
     // "True" means "Warm" for the warm seasons (Spring, Autumn).
     alsoKnownAs: ['Warm Spring'],
     family: 'Spring',
+    traits: { warmth: 'warm', lightness: 'light to medium', clarity: 'clear' },
     // Fully warm, clear, golden.
     swatches: [
       // Corals and oranges
@@ -153,6 +170,7 @@ export const palettes: Palette[] = [
     id: 'bright-spring',
     name: 'Bright Spring',
     family: 'Spring',
+    traits: { warmth: 'warm-neutral, leans warm', lightness: 'medium, high contrast', clarity: 'very clear, saturated' },
     // Clear and saturated, warm-leaning, high contrast.
     swatches: [
       // Corals, oranges and golds
@@ -194,6 +212,7 @@ export const palettes: Palette[] = [
     id: 'light-summer',
     name: 'Light Summer',
     family: 'Summer',
+    traits: { warmth: 'cool-neutral, leans cool', lightness: 'light', clarity: 'soft' },
     // Light, cool, gentle.
     swatches: [
       // Pinks and roses
@@ -235,6 +254,7 @@ export const palettes: Palette[] = [
     // "True" means "Cool" for the cool seasons (Summer, Winter).
     alsoKnownAs: ['Cool Summer'],
     family: 'Summer',
+    traits: { warmth: 'cool', lightness: 'light to medium', clarity: 'soft' },
     // Fully cool, medium depth, softly muted.
     swatches: [
       // Pinks and berries
@@ -273,6 +293,7 @@ export const palettes: Palette[] = [
     id: 'soft-summer',
     name: 'Soft Summer',
     family: 'Summer',
+    traits: { warmth: 'cool-neutral, leans cool', lightness: 'medium', clarity: 'very soft, greyed' },
     // Muted and greyed, cool-leaning.
     swatches: [
       // Roses and plums
@@ -313,6 +334,7 @@ export const palettes: Palette[] = [
     id: 'soft-autumn',
     name: 'Soft Autumn',
     family: 'Autumn',
+    traits: { warmth: 'warm-neutral, leans warm', lightness: 'medium', clarity: 'very soft, greyed' },
     // Muted and earthy, warm-leaning.
     swatches: [
       // Corals, rusts and roses
@@ -354,6 +376,7 @@ export const palettes: Palette[] = [
     // "True" means "Warm" for the warm seasons (Spring, Autumn).
     alsoKnownAs: ['Warm Autumn'],
     family: 'Autumn',
+    traits: { warmth: 'warm', lightness: 'medium to deep', clarity: 'rich, softly muted' },
     // Fully warm, rich, golden.
     swatches: [
       // Oranges and reds
@@ -392,6 +415,7 @@ export const palettes: Palette[] = [
     id: 'deep-autumn',
     name: 'Deep Autumn',
     family: 'Autumn',
+    traits: { warmth: 'warm-neutral, leans warm', lightness: 'deep', clarity: 'rich' },
     // Dark and rich, warm-leaning.
     swatches: [
       // Reds and rusts
@@ -433,6 +457,7 @@ export const palettes: Palette[] = [
     id: 'deep-winter',
     name: 'Deep Winter',
     family: 'Winter',
+    traits: { warmth: 'cool-neutral, leans cool', lightness: 'deep', clarity: 'clear' },
     // Dark and dramatic, cool-leaning.
     swatches: [
       // Reds and wines
@@ -476,6 +501,7 @@ export const palettes: Palette[] = [
     // "True" means "Cool" for the cool seasons (Summer, Winter).
     alsoKnownAs: ['Cool Winter'],
     family: 'Winter',
+    traits: { warmth: 'cool', lightness: 'medium to deep', clarity: 'clear, crisp' },
     // Fully cool, crisp, icy contrasts.
     swatches: [
       // Reds and pinks
@@ -517,6 +543,7 @@ export const palettes: Palette[] = [
     name: 'Bright Winter',
     alsoKnownAs: ['Clear Winter'],
     family: 'Winter',
+    traits: { warmth: 'cool-neutral, leans cool', lightness: 'medium, high contrast', clarity: 'very clear, saturated' },
     // Clear and electric, cool-leaning, highest contrast.
     swatches: [
       // Reds and pinks
