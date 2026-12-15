@@ -1,14 +1,7 @@
-/** The four season families the 12 palettes are grouped under, in display order. */
 export const seasonFamilies = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
 
-/** 'Spring' | 'Summer' | 'Autumn' | 'Winter', derived from the list above. */
 export type SeasonFamily = (typeof seasonFamilies)[number]
 
-/**
- * A short description of each season, shown under its heading on /palettes.
- * `Record<SeasonFamily, ...>` means every season must have an entry: leave one
- * out, or misspell a key, and TypeScript reports an error.
- */
 export const seasonDescriptions: Record<SeasonFamily, { tagline: string; description: string }> = {
   Spring: {
     tagline: 'Warm and clear',
@@ -44,9 +37,7 @@ export type Swatch = {
 }
 
 export type Palette = {
-  /** Unique, stable identifier, e.g. 'true-spring'. Not shown to the user. */
   id: string
-  /** Display name shown on the card. */
   name: string
   /**
    * Other names color analysts use for this palette, shown under the name.
@@ -84,7 +75,6 @@ export type PaletteTraits = {
  * with its neutrals last. Edit names and hex values freely.
  */
 export const palettes: Palette[] = [
-  // ── Spring: warm, clear, light to medium ─────────────────────────
   {
     id: 'light-spring',
     name: 'Light Spring',
