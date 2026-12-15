@@ -18,18 +18,7 @@ export function useFaceDetection() {
     try {
       // Downloads the engine and model on the very first call; instant after that.
       const landmarker = await getFaceLandmarker()
-
-      const start = performance.now()
       const result = landmarker.detect(img)
-      const elapsedMs = Math.round(performance.now() - start)
-
-      // TEMPORARY debug output, to check detection while building this step.
-      console.log('[face] detect()', {
-        elapsedMs,
-        facesFound: result.faceLandmarks.length,
-        landmarkCount: result.faceLandmarks[0]?.length ?? 0, // expect 478
-        imageSize: `${img.naturalWidth}×${img.naturalHeight}`,
-      })
 
       if (result.faceLandmarks.length === 0) {
         setDetection({ kind: 'no-face' })
